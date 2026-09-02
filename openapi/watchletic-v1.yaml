@@ -2128,6 +2128,12 @@ components:
               - form
         processing:
           type: boolean
+        processingStatus:
+          type: string
+          enum:
+            - waiting
+            - processing
+            - ready
       required:
         - scope
         - range
@@ -2137,6 +2143,7 @@ components:
         - fatigueDays
         - points
         - processing
+        - processingStatus
     Integration:
       type: object
       properties:
@@ -5968,9 +5975,16 @@ paths:
                       properties: {}
                   processing:
                     type: boolean
+                  processingStatus:
+                    type: string
+                    enum:
+                      - waiting
+                      - processing
+                      - ready
                 required:
                   - data
                   - processing
+                  - processingStatus
         "400": *a13
         "401": *a14
         "403": *a15
