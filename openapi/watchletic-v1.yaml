@@ -44,7 +44,122 @@ components:
           code: revision_conflict
           message: The resource revision no longer matches.
           requestId: 79f544dc-e7e6-45aa-886e-2dbf40a0e11a
+  responses:
+    BadRequest:
+      description: Validation or idempotency error.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Unauthorized:
+      description: Authentication failed.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Forbidden:
+      description: Premium or Full access is required.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    NotFound:
+      description: Resource or raw data not found.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Conflict:
+      description: Conflict.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    PreconditionFailed:
+      description: Revision conflict.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    UnprocessableContent:
+      description: The requested operation or export cannot be produced.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    PreconditionRequired:
+      description: An If-Match revision is required.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    TooManyRequests:
+      description: Rate limit exceeded.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    InternalServerError:
+      description: Internal API error.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    BadGateway:
+      description: An integration provider operation failed.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
   schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              enum:
+                - authentication_required
+                - invalid_token
+                - authorization_code_invalid
+                - refresh_token_invalid
+                - premium_required
+                - read_only_session
+                - validation_failed
+                - not_found
+                - conflict
+                - idempotency_key_required
+                - idempotency_key_reused
+                - revision_required
+                - revision_conflict
+                - rate_limit_exceeded
+                - raw_data_unavailable
+                - export_format_unavailable
+                - internal_error
+            message:
+              type: string
+            requestId:
+              type: string
+            details:
+              type: array
+              items:
+                type: object
+                properties:
+                  path:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - path
+                  - message
+          required:
+            - code
+            - message
+            - requestId
+      required:
+        - error
     ActivityType:
       type: string
       enum: &a1
@@ -1093,54 +1208,6 @@ components:
       required:
         - formats
       additionalProperties: false
-    Error:
-      type: object
-      properties:
-        error:
-          type: object
-          properties:
-            code:
-              type: string
-              enum:
-                - authentication_required
-                - invalid_token
-                - authorization_code_invalid
-                - refresh_token_invalid
-                - premium_required
-                - read_only_session
-                - validation_failed
-                - not_found
-                - conflict
-                - idempotency_key_required
-                - idempotency_key_reused
-                - revision_required
-                - revision_conflict
-                - rate_limit_exceeded
-                - raw_data_unavailable
-                - export_format_unavailable
-                - internal_error
-            message:
-              type: string
-            requestId:
-              type: string
-            details:
-              type: array
-              items:
-                type: object
-                properties:
-                  path:
-                    type: string
-                  message:
-                    type: string
-                required:
-                  - path
-                  - message
-          required:
-            - code
-            - message
-            - requestId
-      required:
-        - error
     TokenResponse:
       type: object
       properties:
@@ -2345,72 +2412,28 @@ paths:
                 required:
                   - redirectUrl
                   - expiresAt
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": &a13
+          $ref: "#/components/responses/BadRequest"
+        "401": &a14
+          $ref: "#/components/responses/Unauthorized"
+        "403": &a15
+          $ref: "#/components/responses/Forbidden"
+        "404": &a16
+          $ref: "#/components/responses/NotFound"
+        "409": &a17
+          $ref: "#/components/responses/Conflict"
+        "412": &a18
+          $ref: "#/components/responses/PreconditionFailed"
+        "422": &a19
+          $ref: "#/components/responses/UnprocessableContent"
+        "428": &a20
+          $ref: "#/components/responses/PreconditionRequired"
+        "429": &a21
+          $ref: "#/components/responses/TooManyRequests"
+        "500": &a22
+          $ref: "#/components/responses/InternalServerError"
+        "502": &a23
+          $ref: "#/components/responses/BadGateway"
   /auth/token:
     post:
       operationId: exchangeOrRefreshToken
@@ -2478,72 +2501,17 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/TokenResponse"
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /auth/sessions:
     get:
       operationId: listApiSessions
@@ -2566,72 +2534,17 @@ paths:
                       $ref: "#/components/schemas/ApiSession"
                 required:
                   - sessions
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /auth/sessions/{id}:
     delete:
       operationId: revokeApiSession
@@ -2649,72 +2562,17 @@ paths:
       responses:
         "204":
           description: Session revoked.
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /auth/revoke:
     post:
       operationId: revokeCurrentApiSession
@@ -2734,79 +2592,24 @@ paths:
       responses:
         "204":
           description: Session revoked.
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /me:
     get:
       operationId: getMe
       tags:
         - Identity
       summary: Get identity, Premium state, and API access
-      security: &a13
+      security: &a24
         - bearerAuth: []
       responses:
         "200":
@@ -2853,79 +2656,24 @@ paths:
                       - capabilities
                 required:
                   - data
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /catalog:
     get:
       operationId: getCatalog
       tags:
         - Identity
       summary: Get capabilities, enums, formats, and sanitized integration catalog
-      security: *a13
+      security: *a24
       responses:
         "200":
           description: Successful response.
@@ -3037,79 +2785,24 @@ paths:
                       - deviceLocalOnly
                 required:
                   - data
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /settings:
     get:
       operationId: getSettings
       tags:
         - Settings
       summary: Get Watchletic settings
-      security: *a13
+      security: *a24
       responses:
         "200":
           description: Successful response.
@@ -3122,78 +2815,23 @@ paths:
                     $ref: "#/components/schemas/Settings"
                 required:
                   - data
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
     patch:
       operationId: updateSettings
       tags:
         - Settings
       summary: Update Watchletic settings
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -3549,79 +3187,24 @@ paths:
                     $ref: "#/components/schemas/Settings"
                 required:
                   - data
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /structured-workouts:
     get:
       operationId: listStructuredWorkouts
       tags:
         - Structured workouts
       summary: List scheduled and unscheduled structured workouts
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -3671,78 +3254,23 @@ paths:
                 required:
                   - data
                   - nextCursor
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
     post:
       operationId: createStructuredWorkout
       tags:
         - Structured workouts
       summary: Create a structured workout
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -3848,79 +3376,24 @@ paths:
                     $ref: "#/components/schemas/StructuredWorkout"
                 required:
                   - data
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /structured-workouts/{id}:
     get:
       operationId: getStructuredWorkout
       tags:
         - Structured workouts
       summary: Get a structured workout
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -3939,78 +3412,23 @@ paths:
                     $ref: "#/components/schemas/StructuredWorkout"
                 required:
                   - data
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
     patch:
       operationId: updateStructuredWorkout
       tags:
         - Structured workouts
       summary: Update or schedule a structured workout
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -4094,78 +3512,23 @@ paths:
                     $ref: "#/components/schemas/StructuredWorkout"
                 required:
                   - data
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
     delete:
       operationId: deleteStructuredWorkout
       tags:
         - Structured workouts
       summary: Soft-delete a structured workout
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -4192,79 +3555,24 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/DeletedResource"
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /structured-workouts/{id}/clone:
     post:
       operationId: cloneStructuredWorkout
       tags:
         - Structured workouts
       summary: Clone a structured workout
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -4305,79 +3613,24 @@ paths:
                     $ref: "#/components/schemas/StructuredWorkout"
                 required:
                   - data
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /structured-workouts/{id}/share-code:
     get:
       operationId: exportStructuredWorkoutShareCode
       tags:
         - Structured workouts
       summary: Export a Watchletic share code
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -4396,79 +3649,24 @@ paths:
                     type: string
                 required:
                   - code
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /structured-workouts/share-code/import:
     post:
       operationId: importStructuredWorkoutShareCode
       tags:
         - Structured workouts
       summary: Import a Watchletic share code
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -4501,79 +3699,24 @@ paths:
                     $ref: "#/components/schemas/StructuredWorkout"
                 required:
                   - data
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /structured-workouts/validate:
     post:
       operationId: validateStructuredWorkoutBatch
       tags:
         - Structured workouts
       summary: Validate an atomic batch and preview the schedule diff
-      security: *a13
+      security: *a24
       requestBody:
         required: true
         content:
@@ -4911,7 +4054,7 @@ paths:
                       properties:
                         action:
                           type: string
-                          enum: &a14
+                          enum: &a25
                             - create
                             - update
                             - delete
@@ -4983,79 +4126,24 @@ paths:
                   - validationId
                   - operations
                   - diff
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /structured-workouts/batch:
     post:
       operationId: applyStructuredWorkoutBatch
       tags:
         - Structured workouts
       summary: Apply a previously validated batch atomically
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -5249,7 +4337,7 @@ paths:
                       properties:
                         action:
                           type: string
-                          enum: *a14
+                          enum: *a25
                         id:
                           type: string
                         before:
@@ -5316,79 +4404,24 @@ paths:
                 required:
                   - data
                   - diff
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /activities:
     get:
       operationId: listActivities
       tags:
         - Activities
       summary: List completed activities
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -5439,79 +4472,24 @@ paths:
                 required:
                   - data
                   - nextCursor
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /activities/{id}:
     get:
       operationId: getActivity
       tags:
         - Activities
       summary: Get activity metadata
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -5530,78 +4508,23 @@ paths:
                     $ref: "#/components/schemas/Activity"
                 required:
                   - data
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
     patch:
       operationId: updateActivity
       tags:
         - Activities
       summary: Update user-editable activity fields
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -5648,78 +4571,23 @@ paths:
                     $ref: "#/components/schemas/Activity"
                 required:
                   - data
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
     delete:
       operationId: deleteActivity
       tags:
         - Activities
       summary: Soft-delete an activity
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -5746,79 +4614,24 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/DeletedResource"
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /activities/{id}/raw:
     get:
       operationId: getActivityRawData
       tags:
         - Activities
       summary: Extract raw cloud samples as Watchletic, JSON, NDJSON, or flat CSV
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -5855,79 +4668,24 @@ paths:
               schema:
                 type: string
                 format: binary
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /activities/{id}/export:
     get:
       operationId: exportActivity
       tags:
         - Activities
       summary: Export FIT, GPX, TCX, Alpha1 CSV, or native Watchletic
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -5965,79 +4723,24 @@ paths:
               schema:
                 type: string
                 format: binary
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /routes:
     get:
       operationId: listRoutes
       tags:
         - Routes
       summary: List routes
-      security: *a13
+      security: *a24
       responses:
         "200":
           description: Successful response.
@@ -6052,78 +4755,23 @@ paths:
                       $ref: "#/components/schemas/Route"
                 required:
                   - data
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
     post:
       operationId: createRoute
       tags:
         - Routes
       summary: Create a route
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -6190,79 +4838,24 @@ paths:
                     $ref: "#/components/schemas/Route"
                 required:
                   - data
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /routes/{id}:
     get:
       operationId: getRoute
       tags:
         - Routes
       summary: Get a route
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -6281,78 +4874,23 @@ paths:
                     $ref: "#/components/schemas/Route"
                 required:
                   - data
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
     patch:
       operationId: updateRoute
       tags:
         - Routes
       summary: Update a route
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -6424,78 +4962,23 @@ paths:
                     $ref: "#/components/schemas/Route"
                 required:
                   - data
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
     delete:
       operationId: deleteRoute
       tags:
         - Routes
       summary: Soft-delete a route
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -6522,79 +5005,24 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/DeletedResource"
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /layouts:
     get:
       operationId: listLayouts
       tags:
         - Layouts
       summary: List layouts
-      security: *a13
+      security: *a24
       responses:
         "200":
           description: Successful response.
@@ -6609,78 +5037,23 @@ paths:
                       $ref: "#/components/schemas/Layout"
                 required:
                   - data
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
     post:
       operationId: createLayout
       tags:
         - Layouts
       summary: Create a layout
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -6761,79 +5134,24 @@ paths:
                     $ref: "#/components/schemas/Layout"
                 required:
                   - data
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /layouts/{id}:
     get:
       operationId: getLayout
       tags:
         - Layouts
       summary: Get a layout
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -6852,78 +5170,23 @@ paths:
                     $ref: "#/components/schemas/Layout"
                 required:
                   - data
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
     patch:
       operationId: updateLayout
       tags:
         - Layouts
       summary: Update a layout
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -7012,78 +5275,23 @@ paths:
                     $ref: "#/components/schemas/Layout"
                 required:
                   - data
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
     delete:
       operationId: deleteLayout
       tags:
         - Layouts
       summary: Soft-delete a layout
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -7110,79 +5318,24 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/DeletedResource"
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /devices:
     get:
       operationId: listDevices
       tags:
         - Devices
       summary: List devices
-      security: *a13
+      security: *a24
       responses:
         "200":
           description: Successful response.
@@ -7197,78 +5350,23 @@ paths:
                       $ref: "#/components/schemas/Device"
                 required:
                   - data
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
     post:
       operationId: createDevice
       tags:
         - Devices
       summary: Create a device
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -7344,79 +5442,24 @@ paths:
                     $ref: "#/components/schemas/Device"
                 required:
                   - data
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /devices/{id}:
     get:
       operationId: getDevice
       tags:
         - Devices
       summary: Get a device
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -7435,78 +5478,23 @@ paths:
                     $ref: "#/components/schemas/Device"
                 required:
                   - data
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
     patch:
       operationId: updateDevice
       tags:
         - Devices
       summary: Update a device
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -7586,78 +5574,23 @@ paths:
                     $ref: "#/components/schemas/Device"
                 required:
                   - data
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
     delete:
       operationId: deleteDevice
       tags:
         - Devices
       summary: Soft-delete a device
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -7684,79 +5617,24 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/DeletedResource"
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /routes/import:
     post:
       operationId: importRouteGpx
       tags:
         - Routes
       summary: Import a GPX route
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -7791,79 +5669,24 @@ paths:
                     $ref: "#/components/schemas/Route"
                 required:
                   - data
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /routes/{id}/export:
     get:
       operationId: exportRouteGpx
       tags:
         - Routes
       summary: Export a route as GPX
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -7878,79 +5701,24 @@ paths:
               schema:
                 type: string
                 format: binary
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /readiness:
     get:
       operationId: listReadiness
       tags:
         - Readiness
       summary: List readiness entries
-      security: *a13
+      security: *a24
       responses:
         "200":
           description: Successful response.
@@ -7965,78 +5733,23 @@ paths:
                       $ref: "#/components/schemas/Readiness"
                 required:
                   - data
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
     post:
       operationId: createReadiness
       tags:
         - Readiness
       summary: Create a readiness entry
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -8087,79 +5800,24 @@ paths:
                     $ref: "#/components/schemas/Readiness"
                 required:
                   - data
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /readiness/{id}:
     patch:
       operationId: updateReadiness
       tags:
         - Readiness
       summary: Update a readiness entry
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -8219,78 +5877,23 @@ paths:
                     $ref: "#/components/schemas/Readiness"
                 required:
                   - data
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
     delete:
       operationId: deleteReadiness
       tags:
         - Readiness
       summary: Delete a readiness entry
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -8332,79 +5935,24 @@ paths:
                       - deleted
                 required:
                   - data
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /analytics:
     get:
       operationId: getAnalytics
       tags:
         - Analytics
       summary: Get deterministic analytics profiles
-      security: *a13
+      security: *a24
       responses:
         "200":
           description: Successful response.
@@ -8423,79 +5971,24 @@ paths:
                 required:
                   - data
                   - processing
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /analytics/fitness:
     get:
       operationId: getFitnessAnalytics
       tags:
         - Analytics
       summary: Get deterministic fitness analytics
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -8537,79 +6030,24 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/FitnessResponse"
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /analytics/rebuild:
     post:
       operationId: rebuildAnalytics
       tags:
         - Analytics
       summary: Queue an analytics rebuild
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -8643,79 +6081,24 @@ paths:
                       - true
                 required:
                   - queued
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /training-load:
     get:
       operationId: getTrainingLoad
       tags:
         - Training load
       summary: Get training-load settings and source selection
-      security: *a13
+      security: *a24
       responses:
         "200":
           description: Successful response.
@@ -8729,79 +6112,24 @@ paths:
                     properties: {}
                 required:
                   - data
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /training-load/initialize:
     post:
       operationId: initializeTrainingLoad
       tags:
         - Training load
       summary: Initialize training load
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -8844,79 +6172,24 @@ paths:
                     properties: {}
                 required:
                   - data
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /training-load/references:
     patch:
       operationId: updateTrainingLoadReference
       tags:
         - Training load
       summary: Update a training-load reference
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -8979,79 +6252,24 @@ paths:
                     properties: {}
                 required:
                   - data
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /training-load/sports/{activityType}:
     patch:
       operationId: updateTrainingLoadSport
       tags:
         - Training load
       summary: Update sport source ordering
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -9082,7 +6300,7 @@ paths:
                   type: array
                   items:
                     type: string
-                    enum: &a15
+                    enum: &a26
                       - strydPower
                       - watchPower
                       - cyclingPower
@@ -9092,7 +6310,7 @@ paths:
                   type: array
                   items:
                     type: string
-                    enum: *a15
+                    enum: *a26
               required:
                 - sourcePriority
                 - enabledSources
@@ -9110,79 +6328,24 @@ paths:
                     properties: {}
                 required:
                   - data
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /training-load/activities/{id}:
     get:
       operationId: getActivityTrainingLoad
       tags:
         - Training load
       summary: Get activity training load
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -9202,79 +6365,24 @@ paths:
                     properties: {}
                 required:
                   - data
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /training-load/activities/{id}/recalculate:
     post:
       operationId: recalculateActivityTrainingLoad
       tags:
         - Training load
       summary: Recalculate activity training load
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -9301,79 +6409,24 @@ paths:
                     properties: {}
                 required:
                   - data
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /training-load/activities/{id}/source:
     patch:
       operationId: selectActivityTrainingLoadSource
       tags:
         - Training load
       summary: Select an activity training-load source
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -9404,7 +6457,7 @@ paths:
                   type:
                     - string
                     - "null"
-                  enum: *a15
+                  enum: *a26
               required:
                 - source
               additionalProperties: false
@@ -9421,79 +6474,24 @@ paths:
                     properties: {}
                 required:
                   - data
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /integrations:
     get:
       operationId: listIntegrations
       tags:
         - Integrations
       summary: Get sanitized integration connection status
-      security: *a13
+      security: *a24
       responses:
         "200":
           description: Successful response.
@@ -9508,79 +6506,24 @@ paths:
                       $ref: "#/components/schemas/Integration"
                 required:
                   - data
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /integrations/{id}/connect:
     post:
       operationId: connectIntegration
       tags:
         - Integrations
       summary: Get a hosted browser connection URL
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -9612,79 +6555,24 @@ paths:
                 required:
                   - authorizeUrl
                   - hosted
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /integrations/{id}/options:
     patch:
       operationId: updateIntegrationOptions
       tags:
         - Integrations
       summary: Update integration options
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -9729,79 +6617,24 @@ paths:
                     properties: {}
                 required:
                   - data
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /integrations/{id}/import:
     post:
       operationId: importIntegrationWorkouts
       tags:
         - Integrations
       summary: Import structured workouts from an integration
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -9828,79 +6661,24 @@ paths:
                     properties: {}
                 required:
                   - data
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /integrations/{id}/activities/{activityId}/export:
     post:
       operationId: exportActivityToIntegration
       tags:
         - Integrations
       summary: Export an activity to an integration
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -9932,79 +6710,24 @@ paths:
                     properties: {}
                 required:
                   - data
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /integrations/{id}:
     delete:
       operationId: disconnectIntegration
       tags:
         - Integrations
       summary: Disconnect an integration
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -10048,79 +6771,24 @@ paths:
                       - providerRevoked
                 required:
                   - data
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /live/settings:
     get:
       operationId: getLiveTrackingSettings
       tags:
         - Live tracking
       summary: Get live-tracking settings
-      security: *a13
+      security: *a24
       responses:
         "200":
           description: Successful response.
@@ -10166,79 +6834,24 @@ paths:
                       - revision
                 required:
                   - data
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /live/sessions:
     get:
       operationId: listLiveTrackingSessions
       tags:
         - Live tracking
       summary: List cloud live-session summaries
-      security: *a13
+      security: *a24
       responses:
         "200":
           description: Successful response.
@@ -10253,79 +6866,24 @@ paths:
                       $ref: "#/components/schemas/LiveSession"
                 required:
                   - data
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /data-exports:
     get:
       operationId: listDataExports
       tags:
         - Data exports
       summary: List bulk data export jobs
-      security: *a13
+      security: *a24
       responses:
         "200":
           description: Successful response.
@@ -10340,78 +6898,23 @@ paths:
                       $ref: "#/components/schemas/DataExport"
                 required:
                   - data
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
     post:
       operationId: createDataExport
       tags:
         - Data exports
       summary: Queue a 24-hour bulk ZIP export
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -10462,79 +6965,24 @@ paths:
                     $ref: "#/components/schemas/DataExport"
                 required:
                   - data
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /data-exports/{id}:
     get:
       operationId: getDataExport
       tags:
         - Data exports
       summary: Get bulk export status and manifest
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -10553,79 +7001,24 @@ paths:
                     $ref: "#/components/schemas/DataExport"
                 required:
                   - data
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
   /data-exports/{id}/download:
     get:
       operationId: downloadDataExport
       tags:
         - Data exports
       summary: Download a completed bulk ZIP export
-      security: *a13
+      security: *a24
       parameters:
         - schema:
             type: string
@@ -10640,70 +7033,15 @@ paths:
               schema:
                 type: string
                 format: binary
-        "400":
-          description: Validation or idempotency error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: Authentication failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "403":
-          description: Premium or Full access is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Resource or raw data not found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "409":
-          description: Conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "412":
-          description: Revision conflict.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: The requested operation or export cannot be produced.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "428":
-          description: An If-Match revision is required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "429":
-          description: Rate limit exceeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: Internal API error.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "502":
-          description: An integration provider operation failed.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        "400": *a13
+        "401": *a14
+        "403": *a15
+        "404": *a16
+        "409": *a17
+        "412": *a18
+        "422": *a19
+        "428": *a20
+        "429": *a21
+        "500": *a22
+        "502": *a23
 webhooks: {}
