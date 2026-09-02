@@ -1,0 +1,27 @@
+{
+  "operations": [
+    {
+      "action": "create",
+      "workout": {
+        "title": "Easy aerobic run",
+        "activityType": "running",
+        "locationType": "outdoor",
+        "isMetric": true,
+        "isRecurring": false,
+        "parts": [
+          {
+            "title": "Easy",
+            "goalType": "duration",
+            "goalValue": 2400,
+            "targetType": "rpe",
+            "targetMin": 2,
+            "targetMax": 3
+          }
+        ],
+        "date": "2026-09-07",
+        "recurringUntil": null,
+        "external": null
+      }
+    }
+  ]
+}
