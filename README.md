@@ -16,7 +16,7 @@ Bulk exports are asynchronous and expire after 24 hours. Each ZIP contains `mani
 - `docs/rollout.md` — server-side rollout stages
 - `examples/` — request and structured-workout batch examples
 
-The canonical repository will be [watchletic/api](https://github.com/watchletic/api). This local checkout is not connected to a remote or published yet.
+The canonical repository is [watchletic/api](https://github.com/watchletic/api).
 
 ## License
 
