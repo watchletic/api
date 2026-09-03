@@ -2,8 +2,9 @@ openapi: 3.1.0
 info:
   title: Watchletic Data API
   version: 1.0.0
-  description: Premium-only API for remotely meaningful Watchletic cloud data. DTOs use camelCase, SI
-    units, ISO timestamps, cursor pagination, idempotent mutations, and optimistic revisions.
+  description: Watchletic Club-gated API for remotely meaningful Watchletic cloud data. DTOs use
+    camelCase, SI units, ISO timestamps, cursor pagination, idempotent mutations, and optimistic
+    revisions.
   license:
     name: MIT
     identifier: MIT
@@ -58,7 +59,7 @@ components:
           schema:
             $ref: "#/components/schemas/Error"
     Forbidden:
-      description: Premium or Full access is required.
+      description: Watchletic Club or Full access is required.
       content:
         application/json:
           schema:
@@ -3037,7 +3038,7 @@ paths:
       operationId: getMe
       tags:
         - Identity
-      summary: Get identity, Premium state, and API access
+      summary: Get identity, Watchletic Club state, and API access
       security: &a28
         - bearerAuth: []
       responses:
@@ -3053,10 +3054,10 @@ paths:
                     properties:
                       id:
                         type: string
-                      premium:
+                      club:
                         type: object
                         properties:
-                          isPremium:
+                          isMember:
                             type: boolean
                           expiresAt:
                             type:
@@ -3064,7 +3065,7 @@ paths:
                               - "null"
                             format: date-time
                         required:
-                          - isPremium
+                          - isMember
                           - expiresAt
                       apiSession:
                         $ref: "#/components/schemas/ApiSession"
@@ -3080,7 +3081,7 @@ paths:
                           - mutations
                     required:
                       - id
-                      - premium
+                      - club
                       - apiSession
                       - capabilities
                 required:

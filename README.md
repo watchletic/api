@@ -1,6 +1,6 @@
 # Watchletic Data API
 
-The public OpenAPI 3.1 contract and documentation for Watchletic's Premium-only Data API.
+The public OpenAPI 3.1 contract and documentation for the Watchletic Data API. Watchletic Club membership is required for data access, but not for authorization or session management.
 
 The runtime validation schemas are canonical in the private Watchletic server repository. This repository receives a deterministic export of those schemas. `openapi/watchletic-v1.sha256` records the exact contract hash.
 
