@@ -1197,7 +1197,7 @@ components:
           type: array
           items:
             type: string
-            enum: &a12
+            enum: &a16
               - fit
               - gpx
               - tcx
@@ -1774,10 +1774,6 @@ components:
             - object
             - "null"
           properties: {}
-        uploadedId:
-          type:
-            - string
-            - "null"
         rawDataAvailable:
           type: boolean
         updatedAt:
@@ -2024,6 +2020,432 @@ components:
         - createdAt
         - updatedAt
         - revision
+    SportAnalyticsProfile:
+      type: object
+      properties:
+        activityType:
+          type: string
+          enum: *a1
+        windowDays:
+          type: integer
+        asOfDate:
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}$
+        status:
+          type: string
+          enum:
+            - processing
+            - ready
+            - failed
+        analyzedWorkoutCount:
+          type: integer
+        eligibleWorkoutCount:
+          type: integer
+        distanceYears:
+          type: array
+          items:
+            type: object
+            properties:
+              year:
+                type: integer
+              totalMeters:
+                type: number
+              points:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    dayOfYear:
+                      type: integer
+                    cumulativeMeters:
+                      type: number
+                  required:
+                    - dayOfYear
+                    - cumulativeMeters
+            required:
+              - year
+              - totalMeters
+              - points
+        metrics:
+          type: array
+          items:
+            type: object
+            properties:
+              metric:
+                type: string
+                enum:
+                  - power
+                  - pace
+                  - heartRate
+              source:
+                type: string
+              curve:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    durationSeconds:
+                      type: number
+                    value:
+                      type: number
+                    historyItemId:
+                      type: string
+                    workoutName:
+                      type: string
+                    workoutDate:
+                      type: string
+                      pattern: ^\d{4}-\d{2}-\d{2}$
+                    startOffsetSeconds:
+                      type: number
+                  required:
+                    - durationSeconds
+                    - value
+                    - historyItemId
+                    - workoutDate
+                    - startOffsetSeconds
+              estimates:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    type:
+                      type: string
+                      enum:
+                        - criticalPower
+                        - estimatedFtp
+                        - criticalPace
+                        - thresholdHeartRate
+                    value:
+                      type: number
+                    unit:
+                      type: string
+                      enum:
+                        - w
+                        - mps
+                        - bpm
+                    model:
+                      type: string
+                    confidence:
+                      type: string
+                      enum:
+                        - low
+                        - medium
+                        - high
+                    confidenceScore:
+                      type: number
+                    supportingPointCount:
+                      type: integer
+                    supportingPoints:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          durationSeconds:
+                            type: number
+                          value:
+                            type: number
+                          historyItemId:
+                            type: string
+                          workoutName:
+                            type: string
+                          workoutDate:
+                            type: string
+                            pattern: ^\d{4}-\d{2}-\d{2}$
+                          startOffsetSeconds:
+                            type: number
+                        required:
+                          - durationSeconds
+                          - value
+                          - historyItemId
+                          - workoutDate
+                          - startOffsetSeconds
+                    note:
+                      type: string
+                  required:
+                    - type
+                    - value
+                    - unit
+                    - model
+                    - confidence
+                    - confidenceScore
+                    - supportingPointCount
+                    - supportingPoints
+              contributingWorkoutCount:
+                type: integer
+            required:
+              - metric
+              - source
+              - curve
+              - estimates
+              - contributingWorkoutCount
+        dfa:
+          type: object
+          properties:
+            contributingWorkoutCount:
+              type: integer
+            goodQualityWorkoutCount:
+              type: integer
+            maxHeartRateBpm:
+              type: number
+            recentWorkouts:
+              type: array
+              items:
+                type: object
+                properties:
+                  historyItemId:
+                    type: string
+                  workoutName:
+                    type: string
+                  workoutDate:
+                    type: string
+                    pattern: ^\d{4}-\d{2}-\d{2}$
+                  quality:
+                    type: string
+                    enum: &a12
+                      - good
+                      - limited
+                      - poor
+                      - insufficient
+                  interpretation:
+                    type: string
+                    enum: &a13
+                      - mostlyLowIntensity
+                      - mixed
+                      - mostlyAboveLowIntensity
+                      - mostlyHighIntensity
+                      - withheld
+                  medianAlpha1:
+                    type: number
+                  coverage:
+                    type: number
+                  validWindowCount:
+                    type: integer
+                  measuredDurationSeconds:
+                    type: number
+                  artifactP95Percentage:
+                    type: number
+                  averageHeartRateBpm:
+                    type: number
+                  averageHeartRatePercentMax:
+                    type: number
+                  averagePowerWatts:
+                    type: number
+                  averageSpeedMetersPerSecond:
+                    type: number
+                  bands:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        band:
+                          type: string
+                          enum: &a14
+                            - lowIntensity
+                            - moderateIntensity
+                            - highIntensity
+                        durationSeconds:
+                          type: number
+                        fraction:
+                          type: number
+                        averageHeartRateBpm:
+                          type: number
+                        averagePowerWatts:
+                          type: number
+                        averageSpeedMetersPerSecond:
+                          type: number
+                      required:
+                        - band
+                        - durationSeconds
+                        - fraction
+                  trend:
+                    type: object
+                    properties:
+                      earlyMedianAlpha1:
+                        type: number
+                      lateMedianAlpha1:
+                        type: number
+                      alpha1Change:
+                        type: number
+                      comparableLoad:
+                        type: boolean
+                      comparisonMetric:
+                        type: string
+                        enum: &a15
+                          - heartRate
+                          - power
+                      earlyLoad:
+                        type: number
+                      lateLoad:
+                        type: number
+                    required:
+                      - earlyMedianAlpha1
+                      - lateMedianAlpha1
+                      - alpha1Change
+                      - comparableLoad
+                required:
+                  - historyItemId
+                  - workoutDate
+                  - quality
+                  - interpretation
+                  - medianAlpha1
+                  - coverage
+                  - validWindowCount
+                  - measuredDurationSeconds
+                  - bands
+            lowHeartRateWorkouts:
+              type: array
+              items:
+                type: object
+                properties:
+                  historyItemId:
+                    type: string
+                  workoutName:
+                    type: string
+                  workoutDate:
+                    type: string
+                    pattern: ^\d{4}-\d{2}-\d{2}$
+                  quality:
+                    type: string
+                    enum: *a12
+                  interpretation:
+                    type: string
+                    enum: *a13
+                  medianAlpha1:
+                    type: number
+                  coverage:
+                    type: number
+                  validWindowCount:
+                    type: integer
+                  measuredDurationSeconds:
+                    type: number
+                  artifactP95Percentage:
+                    type: number
+                  averageHeartRateBpm:
+                    type: number
+                  averageHeartRatePercentMax:
+                    type: number
+                  averagePowerWatts:
+                    type: number
+                  averageSpeedMetersPerSecond:
+                    type: number
+                  bands:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        band:
+                          type: string
+                          enum: *a14
+                        durationSeconds:
+                          type: number
+                        fraction:
+                          type: number
+                        averageHeartRateBpm:
+                          type: number
+                        averagePowerWatts:
+                          type: number
+                        averageSpeedMetersPerSecond:
+                          type: number
+                      required:
+                        - band
+                        - durationSeconds
+                        - fraction
+                  trend:
+                    type: object
+                    properties:
+                      earlyMedianAlpha1:
+                        type: number
+                      lateMedianAlpha1:
+                        type: number
+                      alpha1Change:
+                        type: number
+                      comparableLoad:
+                        type: boolean
+                      comparisonMetric:
+                        type: string
+                        enum: *a15
+                      earlyLoad:
+                        type: number
+                      lateLoad:
+                        type: number
+                    required:
+                      - earlyMedianAlpha1
+                      - lateMedianAlpha1
+                      - alpha1Change
+                      - comparableLoad
+                required:
+                  - historyItemId
+                  - workoutDate
+                  - quality
+                  - interpretation
+                  - medianAlpha1
+                  - coverage
+                  - validWindowCount
+                  - measuredDurationSeconds
+                  - bands
+            aerobicThresholdEstimate:
+              type: object
+              properties:
+                heartRateBpm:
+                  type: number
+                powerWatts:
+                  type: number
+                speedMetersPerSecond:
+                  type: number
+                confidence:
+                  type: string
+                  enum:
+                    - low
+                    - medium
+                    - high
+                confidenceScore:
+                  type: number
+                sourceWorkouts:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      historyItemId:
+                        type: string
+                      workoutName:
+                        type: string
+                      workoutDate:
+                        type: string
+                        pattern: ^\d{4}-\d{2}-\d{2}$
+                      heartRateBpm:
+                        type: number
+                      powerWatts:
+                        type: number
+                      speedMetersPerSecond:
+                        type: number
+                    required:
+                      - historyItemId
+                      - workoutDate
+                      - heartRateBpm
+              required:
+                - heartRateBpm
+                - confidence
+                - confidenceScore
+                - sourceWorkouts
+          required:
+            - contributingWorkoutCount
+            - goodQualityWorkoutCount
+            - recentWorkouts
+            - lowHeartRateWorkouts
+        updatedAt:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+        - activityType
+        - windowDays
+        - asOfDate
+        - status
+        - analyzedWorkoutCount
+        - eligibleWorkoutCount
+        - distanceYears
+        - metrics
+        - updatedAt
     FitnessResponse:
       type: object
       properties:
@@ -2318,7 +2740,7 @@ components:
               type: array
               items:
                 type: string
-                enum: *a12
+                enum: *a16
               minItems: 1
           required:
             - formats
@@ -2419,27 +2841,27 @@ paths:
                 required:
                   - redirectUrl
                   - expiresAt
-        "400": &a13
+        "400": &a17
           $ref: "#/components/responses/BadRequest"
-        "401": &a14
+        "401": &a18
           $ref: "#/components/responses/Unauthorized"
-        "403": &a15
+        "403": &a19
           $ref: "#/components/responses/Forbidden"
-        "404": &a16
+        "404": &a20
           $ref: "#/components/responses/NotFound"
-        "409": &a17
+        "409": &a21
           $ref: "#/components/responses/Conflict"
-        "412": &a18
+        "412": &a22
           $ref: "#/components/responses/PreconditionFailed"
-        "422": &a19
+        "422": &a23
           $ref: "#/components/responses/UnprocessableContent"
-        "428": &a20
+        "428": &a24
           $ref: "#/components/responses/PreconditionRequired"
-        "429": &a21
+        "429": &a25
           $ref: "#/components/responses/TooManyRequests"
-        "500": &a22
+        "500": &a26
           $ref: "#/components/responses/InternalServerError"
-        "502": &a23
+        "502": &a27
           $ref: "#/components/responses/BadGateway"
   /auth/token:
     post:
@@ -2508,17 +2930,17 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/TokenResponse"
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /auth/sessions:
     get:
       operationId: listApiSessions
@@ -2541,17 +2963,17 @@ paths:
                       $ref: "#/components/schemas/ApiSession"
                 required:
                   - sessions
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /auth/sessions/{id}:
     delete:
       operationId: revokeApiSession
@@ -2569,17 +2991,17 @@ paths:
       responses:
         "204":
           description: Session revoked.
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /auth/revoke:
     post:
       operationId: revokeCurrentApiSession
@@ -2599,24 +3021,24 @@ paths:
       responses:
         "204":
           description: Session revoked.
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /me:
     get:
       operationId: getMe
       tags:
         - Identity
       summary: Get identity, Premium state, and API access
-      security: &a24
+      security: &a28
         - bearerAuth: []
       responses:
         "200":
@@ -2663,24 +3085,24 @@ paths:
                       - capabilities
                 required:
                   - data
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /catalog:
     get:
       operationId: getCatalog
       tags:
         - Identity
       summary: Get capabilities, enums, formats, and sanitized integration catalog
-      security: *a24
+      security: *a28
       responses:
         "200":
           description: Successful response.
@@ -2792,24 +3214,24 @@ paths:
                       - deviceLocalOnly
                 required:
                   - data
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /settings:
     get:
       operationId: getSettings
       tags:
         - Settings
       summary: Get Watchletic settings
-      security: *a24
+      security: *a28
       responses:
         "200":
           description: Successful response.
@@ -2822,23 +3244,23 @@ paths:
                     $ref: "#/components/schemas/Settings"
                 required:
                   - data
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
     patch:
       operationId: updateSettings
       tags:
         - Settings
       summary: Update Watchletic settings
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -3194,24 +3616,24 @@ paths:
                     $ref: "#/components/schemas/Settings"
                 required:
                   - data
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /structured-workouts:
     get:
       operationId: listStructuredWorkouts
       tags:
         - Structured workouts
       summary: List scheduled and unscheduled structured workouts
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -3261,23 +3683,23 @@ paths:
                 required:
                   - data
                   - nextCursor
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
     post:
       operationId: createStructuredWorkout
       tags:
         - Structured workouts
       summary: Create a structured workout
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -3383,24 +3805,24 @@ paths:
                     $ref: "#/components/schemas/StructuredWorkout"
                 required:
                   - data
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /structured-workouts/{id}:
     get:
       operationId: getStructuredWorkout
       tags:
         - Structured workouts
       summary: Get a structured workout
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -3419,23 +3841,23 @@ paths:
                     $ref: "#/components/schemas/StructuredWorkout"
                 required:
                   - data
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
     patch:
       operationId: updateStructuredWorkout
       tags:
         - Structured workouts
       summary: Update or schedule a structured workout
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -3519,23 +3941,23 @@ paths:
                     $ref: "#/components/schemas/StructuredWorkout"
                 required:
                   - data
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
     delete:
       operationId: deleteStructuredWorkout
       tags:
         - Structured workouts
       summary: Soft-delete a structured workout
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -3562,24 +3984,24 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/DeletedResource"
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /structured-workouts/{id}/clone:
     post:
       operationId: cloneStructuredWorkout
       tags:
         - Structured workouts
       summary: Clone a structured workout
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -3620,24 +4042,24 @@ paths:
                     $ref: "#/components/schemas/StructuredWorkout"
                 required:
                   - data
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /structured-workouts/{id}/share-code:
     get:
       operationId: exportStructuredWorkoutShareCode
       tags:
         - Structured workouts
       summary: Export a Watchletic share code
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -3656,24 +4078,24 @@ paths:
                     type: string
                 required:
                   - code
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /structured-workouts/share-code/import:
     post:
       operationId: importStructuredWorkoutShareCode
       tags:
         - Structured workouts
       summary: Import a Watchletic share code
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -3706,24 +4128,24 @@ paths:
                     $ref: "#/components/schemas/StructuredWorkout"
                 required:
                   - data
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /structured-workouts/validate:
     post:
       operationId: validateStructuredWorkoutBatch
       tags:
         - Structured workouts
       summary: Validate an atomic batch and preview the schedule diff
-      security: *a24
+      security: *a28
       requestBody:
         required: true
         content:
@@ -4061,7 +4483,7 @@ paths:
                       properties:
                         action:
                           type: string
-                          enum: &a25
+                          enum: &a29
                             - create
                             - update
                             - delete
@@ -4133,24 +4555,24 @@ paths:
                   - validationId
                   - operations
                   - diff
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /structured-workouts/batch:
     post:
       operationId: applyStructuredWorkoutBatch
       tags:
         - Structured workouts
       summary: Apply a previously validated batch atomically
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -4344,7 +4766,7 @@ paths:
                       properties:
                         action:
                           type: string
-                          enum: *a25
+                          enum: *a29
                         id:
                           type: string
                         before:
@@ -4411,24 +4833,24 @@ paths:
                 required:
                   - data
                   - diff
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /activities:
     get:
       operationId: listActivities
       tags:
         - Activities
       summary: List completed activities
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -4479,24 +4901,24 @@ paths:
                 required:
                   - data
                   - nextCursor
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /activities/{id}:
     get:
       operationId: getActivity
       tags:
         - Activities
       summary: Get activity metadata
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -4515,23 +4937,23 @@ paths:
                     $ref: "#/components/schemas/Activity"
                 required:
                   - data
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
     patch:
       operationId: updateActivity
       tags:
         - Activities
       summary: Update user-editable activity fields
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -4578,23 +5000,23 @@ paths:
                     $ref: "#/components/schemas/Activity"
                 required:
                   - data
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
     delete:
       operationId: deleteActivity
       tags:
         - Activities
       summary: Soft-delete an activity
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -4621,24 +5043,24 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/DeletedResource"
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /activities/{id}/raw:
     get:
       operationId: getActivityRawData
       tags:
         - Activities
       summary: Extract raw cloud samples as Watchletic, JSON, NDJSON, or flat CSV
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -4675,24 +5097,24 @@ paths:
               schema:
                 type: string
                 format: binary
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /activities/{id}/export:
     get:
       operationId: exportActivity
       tags:
         - Activities
       summary: Export FIT, GPX, TCX, Alpha1 CSV, or native Watchletic
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -4730,24 +5152,24 @@ paths:
               schema:
                 type: string
                 format: binary
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /routes:
     get:
       operationId: listRoutes
       tags:
         - Routes
       summary: List routes
-      security: *a24
+      security: *a28
       responses:
         "200":
           description: Successful response.
@@ -4762,23 +5184,23 @@ paths:
                       $ref: "#/components/schemas/Route"
                 required:
                   - data
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
     post:
       operationId: createRoute
       tags:
         - Routes
       summary: Create a route
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -4845,24 +5267,24 @@ paths:
                     $ref: "#/components/schemas/Route"
                 required:
                   - data
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /routes/{id}:
     get:
       operationId: getRoute
       tags:
         - Routes
       summary: Get a route
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -4881,23 +5303,23 @@ paths:
                     $ref: "#/components/schemas/Route"
                 required:
                   - data
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
     patch:
       operationId: updateRoute
       tags:
         - Routes
       summary: Update a route
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -4969,23 +5391,23 @@ paths:
                     $ref: "#/components/schemas/Route"
                 required:
                   - data
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
     delete:
       operationId: deleteRoute
       tags:
         - Routes
       summary: Soft-delete a route
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -5012,24 +5434,24 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/DeletedResource"
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /layouts:
     get:
       operationId: listLayouts
       tags:
         - Layouts
       summary: List layouts
-      security: *a24
+      security: *a28
       responses:
         "200":
           description: Successful response.
@@ -5044,23 +5466,23 @@ paths:
                       $ref: "#/components/schemas/Layout"
                 required:
                   - data
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
     post:
       operationId: createLayout
       tags:
         - Layouts
       summary: Create a layout
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -5141,24 +5563,24 @@ paths:
                     $ref: "#/components/schemas/Layout"
                 required:
                   - data
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /layouts/{id}:
     get:
       operationId: getLayout
       tags:
         - Layouts
       summary: Get a layout
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -5177,23 +5599,23 @@ paths:
                     $ref: "#/components/schemas/Layout"
                 required:
                   - data
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
     patch:
       operationId: updateLayout
       tags:
         - Layouts
       summary: Update a layout
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -5282,23 +5704,23 @@ paths:
                     $ref: "#/components/schemas/Layout"
                 required:
                   - data
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
     delete:
       operationId: deleteLayout
       tags:
         - Layouts
       summary: Soft-delete a layout
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -5325,24 +5747,24 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/DeletedResource"
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /devices:
     get:
       operationId: listDevices
       tags:
         - Devices
       summary: List devices
-      security: *a24
+      security: *a28
       responses:
         "200":
           description: Successful response.
@@ -5357,23 +5779,23 @@ paths:
                       $ref: "#/components/schemas/Device"
                 required:
                   - data
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
     post:
       operationId: createDevice
       tags:
         - Devices
       summary: Create a device
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -5449,24 +5871,24 @@ paths:
                     $ref: "#/components/schemas/Device"
                 required:
                   - data
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /devices/{id}:
     get:
       operationId: getDevice
       tags:
         - Devices
       summary: Get a device
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -5485,23 +5907,23 @@ paths:
                     $ref: "#/components/schemas/Device"
                 required:
                   - data
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
     patch:
       operationId: updateDevice
       tags:
         - Devices
       summary: Update a device
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -5581,23 +6003,23 @@ paths:
                     $ref: "#/components/schemas/Device"
                 required:
                   - data
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
     delete:
       operationId: deleteDevice
       tags:
         - Devices
       summary: Soft-delete a device
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -5624,24 +6046,24 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/DeletedResource"
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /routes/import:
     post:
       operationId: importRouteGpx
       tags:
         - Routes
       summary: Import a GPX route
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -5676,24 +6098,24 @@ paths:
                     $ref: "#/components/schemas/Route"
                 required:
                   - data
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /routes/{id}/export:
     get:
       operationId: exportRouteGpx
       tags:
         - Routes
       summary: Export a route as GPX
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -5708,24 +6130,24 @@ paths:
               schema:
                 type: string
                 format: binary
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /readiness:
     get:
       operationId: listReadiness
       tags:
         - Readiness
       summary: List readiness entries
-      security: *a24
+      security: *a28
       responses:
         "200":
           description: Successful response.
@@ -5740,23 +6162,23 @@ paths:
                       $ref: "#/components/schemas/Readiness"
                 required:
                   - data
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
     post:
       operationId: createReadiness
       tags:
         - Readiness
       summary: Create a readiness entry
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -5807,24 +6229,24 @@ paths:
                     $ref: "#/components/schemas/Readiness"
                 required:
                   - data
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /readiness/{id}:
     patch:
       operationId: updateReadiness
       tags:
         - Readiness
       summary: Update a readiness entry
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -5884,23 +6306,23 @@ paths:
                     $ref: "#/components/schemas/Readiness"
                 required:
                   - data
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
     delete:
       operationId: deleteReadiness
       tags:
         - Readiness
       summary: Delete a readiness entry
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -5942,24 +6364,24 @@ paths:
                       - deleted
                 required:
                   - data
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /analytics:
     get:
       operationId: getAnalytics
       tags:
         - Analytics
       summary: Get deterministic analytics profiles
-      security: *a24
+      security: *a28
       responses:
         "200":
           description: Successful response.
@@ -5971,8 +6393,7 @@ paths:
                   data:
                     type: array
                     items:
-                      type: object
-                      properties: {}
+                      $ref: "#/components/schemas/SportAnalyticsProfile"
                   processing:
                     type: boolean
                   processingStatus:
@@ -5985,24 +6406,24 @@ paths:
                   - data
                   - processing
                   - processingStatus
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /analytics/fitness:
     get:
       operationId: getFitnessAnalytics
       tags:
         - Analytics
       summary: Get deterministic fitness analytics
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -6044,24 +6465,24 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/FitnessResponse"
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /analytics/rebuild:
     post:
       operationId: rebuildAnalytics
       tags:
         - Analytics
       summary: Queue an analytics rebuild
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -6095,24 +6516,24 @@ paths:
                       - true
                 required:
                   - queued
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /training-load:
     get:
       operationId: getTrainingLoad
       tags:
         - Training load
       summary: Get training-load settings and source selection
-      security: *a24
+      security: *a28
       responses:
         "200":
           description: Successful response.
@@ -6126,24 +6547,24 @@ paths:
                     properties: {}
                 required:
                   - data
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /training-load/initialize:
     post:
       operationId: initializeTrainingLoad
       tags:
         - Training load
       summary: Initialize training load
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -6186,24 +6607,24 @@ paths:
                     properties: {}
                 required:
                   - data
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /training-load/references:
     patch:
       operationId: updateTrainingLoadReference
       tags:
         - Training load
       summary: Update a training-load reference
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -6266,24 +6687,24 @@ paths:
                     properties: {}
                 required:
                   - data
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /training-load/sports/{activityType}:
     patch:
       operationId: updateTrainingLoadSport
       tags:
         - Training load
       summary: Update sport source ordering
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -6314,7 +6735,7 @@ paths:
                   type: array
                   items:
                     type: string
-                    enum: &a26
+                    enum: &a30
                       - strydPower
                       - watchPower
                       - cyclingPower
@@ -6324,7 +6745,7 @@ paths:
                   type: array
                   items:
                     type: string
-                    enum: *a26
+                    enum: *a30
               required:
                 - sourcePriority
                 - enabledSources
@@ -6342,24 +6763,24 @@ paths:
                     properties: {}
                 required:
                   - data
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /training-load/activities/{id}:
     get:
       operationId: getActivityTrainingLoad
       tags:
         - Training load
       summary: Get activity training load
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -6379,24 +6800,24 @@ paths:
                     properties: {}
                 required:
                   - data
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /training-load/activities/{id}/recalculate:
     post:
       operationId: recalculateActivityTrainingLoad
       tags:
         - Training load
       summary: Recalculate activity training load
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -6423,24 +6844,24 @@ paths:
                     properties: {}
                 required:
                   - data
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /training-load/activities/{id}/source:
     patch:
       operationId: selectActivityTrainingLoadSource
       tags:
         - Training load
       summary: Select an activity training-load source
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -6471,7 +6892,7 @@ paths:
                   type:
                     - string
                     - "null"
-                  enum: *a26
+                  enum: *a30
               required:
                 - source
               additionalProperties: false
@@ -6488,24 +6909,24 @@ paths:
                     properties: {}
                 required:
                   - data
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /integrations:
     get:
       operationId: listIntegrations
       tags:
         - Integrations
       summary: Get sanitized integration connection status
-      security: *a24
+      security: *a28
       responses:
         "200":
           description: Successful response.
@@ -6520,24 +6941,24 @@ paths:
                       $ref: "#/components/schemas/Integration"
                 required:
                   - data
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /integrations/{id}/connect:
     post:
       operationId: connectIntegration
       tags:
         - Integrations
       summary: Get a hosted browser connection URL
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -6569,24 +6990,24 @@ paths:
                 required:
                   - authorizeUrl
                   - hosted
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /integrations/{id}/options:
     patch:
       operationId: updateIntegrationOptions
       tags:
         - Integrations
       summary: Update integration options
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -6631,24 +7052,24 @@ paths:
                     properties: {}
                 required:
                   - data
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /integrations/{id}/import:
     post:
       operationId: importIntegrationWorkouts
       tags:
         - Integrations
       summary: Import structured workouts from an integration
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -6675,24 +7096,24 @@ paths:
                     properties: {}
                 required:
                   - data
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /integrations/{id}/activities/{activityId}/export:
     post:
       operationId: exportActivityToIntegration
       tags:
         - Integrations
       summary: Export an activity to an integration
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -6724,24 +7145,24 @@ paths:
                     properties: {}
                 required:
                   - data
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /integrations/{id}:
     delete:
       operationId: disconnectIntegration
       tags:
         - Integrations
       summary: Disconnect an integration
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -6785,24 +7206,24 @@ paths:
                       - providerRevoked
                 required:
                   - data
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /live/settings:
     get:
       operationId: getLiveTrackingSettings
       tags:
         - Live tracking
       summary: Get live-tracking settings
-      security: *a24
+      security: *a28
       responses:
         "200":
           description: Successful response.
@@ -6848,24 +7269,24 @@ paths:
                       - revision
                 required:
                   - data
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /live/sessions:
     get:
       operationId: listLiveTrackingSessions
       tags:
         - Live tracking
       summary: List cloud live-session summaries
-      security: *a24
+      security: *a28
       responses:
         "200":
           description: Successful response.
@@ -6880,24 +7301,24 @@ paths:
                       $ref: "#/components/schemas/LiveSession"
                 required:
                   - data
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /data-exports:
     get:
       operationId: listDataExports
       tags:
         - Data exports
       summary: List bulk data export jobs
-      security: *a24
+      security: *a28
       responses:
         "200":
           description: Successful response.
@@ -6912,23 +7333,23 @@ paths:
                       $ref: "#/components/schemas/DataExport"
                 required:
                   - data
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
     post:
       operationId: createDataExport
       tags:
         - Data exports
       summary: Queue a 24-hour bulk ZIP export
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -6962,7 +7383,7 @@ paths:
                   type: array
                   items:
                     type: string
-                    enum: *a12
+                    enum: *a16
                   minItems: 1
               required:
                 - formats
@@ -6979,24 +7400,24 @@ paths:
                     $ref: "#/components/schemas/DataExport"
                 required:
                   - data
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /data-exports/{id}:
     get:
       operationId: getDataExport
       tags:
         - Data exports
       summary: Get bulk export status and manifest
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -7015,24 +7436,24 @@ paths:
                     $ref: "#/components/schemas/DataExport"
                 required:
                   - data
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
   /data-exports/{id}/download:
     get:
       operationId: downloadDataExport
       tags:
         - Data exports
       summary: Download a completed bulk ZIP export
-      security: *a24
+      security: *a28
       parameters:
         - schema:
             type: string
@@ -7047,15 +7468,15 @@ paths:
               schema:
                 type: string
                 format: binary
-        "400": *a13
-        "401": *a14
-        "403": *a15
-        "404": *a16
-        "409": *a17
-        "412": *a18
-        "422": *a19
-        "428": *a20
-        "429": *a21
-        "500": *a22
-        "502": *a23
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
 webhooks: {}
