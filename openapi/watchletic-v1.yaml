@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Watchletic Data API
-  version: 1.0.0
+  version: 1.1.0
   description: Watchletic Club-gated API for remotely meaningful Watchletic cloud data. DTOs use
     camelCase, SI units, ISO timestamps, cursor pagination, idempotent mutations, and optimistic
     revisions.
@@ -1245,11 +1245,18 @@ components:
           type: string
         clientId:
           type: string
+        clientType:
+          type: string
           enum:
-            - watchletic-cli
+            - cli
+            - mcp
         accessMode:
           type: string
           enum: *a7
+        scopes:
+          type: array
+          items:
+            type: string
         accessTokenExpiresAt:
           type: string
           format: date-time
@@ -2947,7 +2954,7 @@ paths:
       operationId: listApiSessions
       tags:
         - Authentication
-      summary: List authorized CLI sessions in the Watchletic app
+      summary: List connected API clients in the Watchletic app
       security:
         - watchleticUserSession: []
       responses:
@@ -2980,7 +2987,7 @@ paths:
       operationId: revokeApiSession
       tags:
         - Authentication
-      summary: Revoke an authorized CLI session in the Watchletic app
+      summary: Revoke a connected API client in the Watchletic app
       security:
         - watchleticUserSession: []
       parameters:
@@ -3008,7 +3015,7 @@ paths:
       operationId: revokeCurrentApiSession
       tags:
         - Authentication
-      summary: Revoke a CLI session using its access or refresh credential
+      summary: Revoke a connected client using its access or refresh credential
       requestBody:
         required: false
         content:
@@ -3213,6 +3220,62 @@ paths:
                       - logicalDeviceCapabilities
                       - integrations
                       - deviceLocalOnly
+                required:
+                  - data
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
+  /context:
+    get:
+      operationId: getTrainingContext
+      tags:
+        - Identity
+      summary: Get bounded agent-ready training context using schema version 2
+      security: *a28
+      parameters:
+        - schema:
+            type: string
+            pattern: ^\d{4}-\d{2}-\d{2}$
+          required: false
+          name: from
+          in: query
+        - schema:
+            type: string
+            pattern: ^\d{4}-\d{2}-\d{2}$
+          required: false
+          name: to
+          in: query
+        - schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+          required: false
+          name: recent
+          in: query
+        - schema:
+            type: string
+          required: true
+          name: timeZone
+          in: query
+      responses:
+        "200":
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties: {}
                 required:
                   - data
         "400": *a17

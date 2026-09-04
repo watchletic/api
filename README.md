@@ -4,7 +4,7 @@ The public OpenAPI 3.1 contract and documentation for the Watchletic Data API. W
 
 The runtime validation schemas are canonical in the private Watchletic server repository. This repository receives a deterministic export of those schemas. `openapi/watchletic-v1.sha256` records the exact contract hash.
 
-The API base URL is `https://api.watchletic.com/v1`. Only the official Watchletic CLI public client is supported initially.
+The REST API base URL is `https://api.watchletic.com/v1`. The universal Streamable HTTP MCP endpoint for ChatGPT, Codex, Claude, and other compatible clients is `https://api.watchletic.com/mcp`.
 
 Bulk exports are asynchronous and expire after 24 hours. Each ZIP contains `manifest.json`, sanitized `metadata.json`, and the requested per-activity formats; manifest entries explicitly report missing raw data or unavailable formats.
 
@@ -12,6 +12,9 @@ Bulk exports are asynchronous and expire after 24 hours. Each ZIP contains `mani
 
 - `openapi/watchletic-v1.yaml` — generated OpenAPI 3.1 specification
 - `docs/authentication.md` — authorization-code + PKCE flow
+- `docs/mcp.md` — universal MCP endpoint, tools, safety, and data handling
+- `docs/chatgpt.md` — ChatGPT connection and review preparation
+- `docs/plugin-submission.md` and `chatgpt-app-submission.json` — public listing preparation
 - `docs/errors.md` — stable error envelope and codes
 - `docs/rollout.md` — server-side rollout stages
 - `examples/` — request and structured-workout batch examples

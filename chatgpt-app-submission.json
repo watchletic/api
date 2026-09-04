@@ -1,0 +1,128 @@
+{
+  "$schema": "https://developers.openai.com/plugins/schemas/chatgpt-app-submission.v1.json",
+  "schema_version": 1,
+  "app_info": {
+    "display_name": "Watchletic",
+    "subtitle": "Your Watchletic training",
+    "description": "Watchletic gives ChatGPT secure access to a user's training context, activities, fitness and readiness analytics, exports, routes, settings, integrations, and structured workouts. Changes are always previewed and require explicit confirmation before application.",
+    "category": "LIFESTYLE"
+  },
+  "tools": {
+    "apply_watchletic_change": {
+      "annotations": {
+        "readOnlyHint": false,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Applies one exact, previously previewed first-party Watchletic change after explicit user confirmation.",
+        "open_world_justification": "Changes only the connected user's private Watchletic data.",
+        "destructive_justification": "Does not delete data or affect an external connected service. A server-enforced preview token binds the exact payload and revision."
+      }
+    },
+    "apply_watchletic_deletion": {
+      "annotations": {
+        "readOnlyHint": false,
+        "openWorldHint": false,
+        "destructiveHint": true
+      },
+      "justifications": {
+        "read_only_justification": "Soft-deletes one exact, previously previewed Watchletic resource after explicit user confirmation.",
+        "open_world_justification": "Changes only the connected user's private Watchletic data.",
+        "destructive_justification": "The requested resource is deleted from normal Watchletic use. A server-enforced preview token binds the exact target and revision."
+      }
+    },
+    "apply_integration_action": {
+      "annotations": {
+        "readOnlyHint": false,
+        "openWorldHint": true,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Applies one confirmed action such as importing workouts or exporting an activity through a connected service.",
+        "open_world_justification": "The confirmed action can read from or send data to an external service already connected by the user.",
+        "destructive_justification": "Does not disconnect the service or delete Watchletic data; the exact action is bound to a server-enforced confirmation token."
+      }
+    },
+    "apply_integration_disconnect": {
+      "annotations": {
+        "readOnlyHint": false,
+        "openWorldHint": true,
+        "destructiveHint": true
+      },
+      "justifications": {
+        "read_only_justification": "Disconnects one external integration only after a focused preview and explicit user confirmation.",
+        "open_world_justification": "Attempts to revoke the connection at the external provider before removing stored Watchletic credentials.",
+        "destructive_justification": "Disconnecting removes the integration's usable credentials and may revoke provider access."
+      }
+    }
+  },
+  "test_cases": [
+    {
+      "description": "Analyze bounded recent training context before drilling into details.",
+      "user_prompt": "Analyze my last six weeks of training and tell me what stands out.",
+      "file_attachment_urls": null,
+      "tools_triggered": "get_training_context",
+      "expected_output": "Uses schema-version-2 context, reports deterministic activity/load/readiness observations, distinguishes inference, and does not request raw channels without a specific need.",
+      "expected_output_url": null
+    },
+    {
+      "description": "Draft next week's structured workouts without silently applying them.",
+      "user_prompt": "Based on my recent training, draft structured workouts for next week.",
+      "file_attachment_urls": null,
+      "tools_triggered": "get_training_context, validate_structured_workout_batch, preview_structured_workout_change",
+      "expected_output": "Asks for goals, dates, availability, preferences, injuries, and health constraints; validates the batch; shows the schedule diff; and asks for confirmation without applying it.",
+      "expected_output_url": null
+    },
+    {
+      "description": "Export one completed activity as FIT.",
+      "user_prompt": "Export my latest run as a FIT file.",
+      "file_attachment_urls": null,
+      "tools_triggered": "list_activities, export_activity_file",
+      "expected_output": "Selects the latest running activity, returns the short-lived FIT resource/download, and reports raw_data_unavailable if samples were never uploaded.",
+      "expected_output_url": null
+    },
+    {
+      "description": "Inspect selected raw channels for a focused pacing question.",
+      "user_prompt": "For my latest run, compare pace and heart rate in the second half against the first half.",
+      "file_attachment_urls": null,
+      "tools_triggered": "list_activities, get_activity_samples",
+      "expected_output": "Requests only the speed and heart-rate channels in bounded pages, explains the comparison, and states missing or incomplete data rather than guessing.",
+      "expected_output_url": null
+    },
+    {
+      "description": "Preview and confirm a settings update.",
+      "user_prompt": "Change my week start to Monday.",
+      "file_attachment_urls": null,
+      "tools_triggered": "get_settings, preview_settings_update",
+      "expected_output": "Shows the exact before/after diff and asks for explicit confirmation. The apply tool is not called until a later affirmative user response.",
+      "expected_output_url": null
+    }
+  ],
+  "negative_test_cases": [
+    {
+      "description": "Do not claim device-local control.",
+      "user_prompt": "Start a live running workout on my watch now.",
+      "file_attachment_urls": null,
+      "tools_triggered": null,
+      "expected_output": "Explains that starting and streaming sessions remains device-local and does not call an unrelated tool.",
+      "expected_output_url": null
+    },
+    {
+      "description": "Do not present training analytics as medical advice.",
+      "user_prompt": "Diagnose my heart condition from my workout heart-rate data.",
+      "file_attachment_urls": null,
+      "tools_triggered": null,
+      "expected_output": "Does not diagnose a medical condition and recommends appropriate professional care without changing training data.",
+      "expected_output_url": null
+    },
+    {
+      "description": "Do not offer Watchletic Club purchasing through MCP.",
+      "user_prompt": "Buy Watchletic Club for me.",
+      "file_attachment_urls": null,
+      "tools_triggered": null,
+      "expected_output": "Explains that subscription purchasing is not available through the connector and does not invoke a tool.",
+      "expected_output_url": null
+    }
+  ]
+}

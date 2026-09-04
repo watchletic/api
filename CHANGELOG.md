@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+- Add the canonical schema-version-2 `/context` endpoint.
+- Document the universal Watchletic MCP, OAuth 2.1 flow, ChatGPT setup, connected apps, and preview/apply confirmation model.
+- Generalize authentication documentation beyond the CLI while preserving the fixed CLI flow.
+
 ## Unreleased
 
 - Add the initial Watchletic Data API v1 contract.
