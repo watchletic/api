@@ -11,7 +11,7 @@ The protected resource is exactly `https://api.watchletic.com/mcp`. Clients disc
 
 Compatible public clients register at `POST https://api.watchletic.com/oauth/register`, then authorize at `/oauth/authorize` and exchange or refresh tokens at `/oauth/token`. Authorization requests must bind the exact `resource`, an exact registered redirect URI, and an S256 challenge. HTTPS redirects are supported, as are loopback HTTP redirects for local clients.
 
-Scopes are `watchletic.read` and optional `watchletic.write`. The Watchletic authorization page selects Read-only by default. The user may approve a requested Full-access connection. MCP access tokens are valid for one hour and rotating refresh tokens for up to 90 days. Reuse detection revokes the affected connection.
+Scopes are `watchletic.read` and optional `watchletic.write`. The Watchletic authorization page selects Read-only by default. The user may approve a requested Full-access connection. MCP access tokens are valid for one hour and rotating refresh tokens for 180 days from issuance or the most recent successful refresh. Reuse detection revokes the affected connection.
 
 ## Watchletic CLI
 
@@ -21,6 +21,6 @@ Scopes are `watchletic.read` and optional `watchletic.write`. The Watchletic aut
 4. The app submits the approval to `POST /auth/authorize` using the user's existing Watchletic sign-in.
 5. The CLI receives the one-time code and exchanges it at `POST /auth/token` with the verifier.
 
-Access tokens are opaque and valid for one hour. Refresh tokens are opaque, rotate on every use, and are valid for up to 90 days. Watchletic stores hashes, never the bearer credentials. Reusing a rotated refresh token revokes its session.
+Access tokens are opaque and valid for one hour. Refresh tokens are opaque, rotate on every use, and are valid for 180 days from issuance or the most recent successful refresh. Watchletic stores hashes, never the bearer credentials. Reusing a rotated refresh token revokes its session.
 
 Read-only sessions can read data and validate proposed structured-workout batches. Full sessions can mutate data after explicit confirmation. The app-side API access page lists both CLI and MCP connections as connected apps without exposing their credentials or internal IDs.
