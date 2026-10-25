@@ -339,7 +339,7 @@ components:
       properties:
         validationId:
           type: string
-          format: uuid
+          minLength: 1
         operations:
           type: array
           items:
@@ -679,6 +679,10 @@ components:
           type:
             - boolean
             - "null"
+        highlightPreviousZones:
+          type:
+            - boolean
+            - "null"
         wearOSKeepScreenOn:
           type:
             - boolean
@@ -955,6 +959,10 @@ components:
             - string
             - "null"
           maxLength: 200
+        isDisabled:
+          type: boolean
+          description: Disable this layout without deleting it. Disabled layouts remain editable but are never
+            selected for a workout.
         layouts:
           type: array
           items:
@@ -971,6 +979,12 @@ components:
         - layouts
         - values
       additionalProperties: false
+      description: "Every specified match field must match the active workout. Matching custom layouts
+        take precedence over built-in layouts. Among matching custom layouts, the most specific
+        wins: activityType, a non-unknown locationType, goalType, and targetType each add one point,
+        and each connected device adds one point. stepName must match when set but does not add a
+        specificity point. Equal scores are resolved by layout ID in descending order. A disabled
+        layout is never selected."
     LayoutPatch:
       type: object
       properties:
@@ -1011,6 +1025,10 @@ components:
             - string
             - "null"
           maxLength: 200
+        isDisabled:
+          type: boolean
+          description: Disable or re-enable this layout without deleting it. Disabled layouts remain editable
+            but are never selected for a workout.
         layouts:
           type: array
           items:
@@ -1024,6 +1042,12 @@ components:
             maxLength: 100
           maxItems: 50
       additionalProperties: false
+      description: "Every specified match field must match the active workout. Matching custom layouts
+        take precedence over built-in layouts. Among matching custom layouts, the most specific
+        wins: activityType, a non-unknown locationType, goalType, and targetType each add one point,
+        and each connected device adds one point. stepName must match when set but does not add a
+        specificity point. Equal scores are resolved by layout ID in descending order. A disabled
+        layout is never selected."
     DeviceInput:
       type: object
       properties:
@@ -1469,6 +1493,10 @@ components:
           type:
             - boolean
             - "null"
+        highlightPreviousZones:
+          type:
+            - boolean
+            - "null"
         wearOSKeepScreenOn:
           type:
             - boolean
@@ -1784,6 +1812,91 @@ components:
           properties: {}
         rawDataAvailable:
           type: boolean
+        summary:
+          type: object
+          properties:
+            sampleSummaryAvailable:
+              type: boolean
+            sampleAverageMethod:
+              type: string
+              enum:
+                - arithmetic_mean_excluding_paused_samples
+            distanceMeters:
+              type:
+                - number
+                - "null"
+            durationSeconds:
+              type:
+                - number
+                - "null"
+            averageSpeedMetersPerSecond:
+              type:
+                - number
+                - "null"
+            averagePaceSecondsPerKilometer:
+              type:
+                - number
+                - "null"
+            averagePowerWatts:
+              type:
+                - number
+                - "null"
+            averageHeartRateBpm:
+              type:
+                - number
+                - "null"
+            maxHeartRateBpm:
+              type:
+                - number
+                - "null"
+            averageCadence:
+              type:
+                - number
+                - "null"
+            cadenceUnit:
+              type:
+                - string
+                - "null"
+              enum:
+                - spm
+                - rpm
+            activeEnergyKilocalories:
+              type:
+                - number
+                - "null"
+            elevationGainMeters:
+              type:
+                - number
+                - "null"
+            averageGroundContactTimeSeconds:
+              type:
+                - number
+                - "null"
+            averageStrideLengthMeters:
+              type:
+                - number
+                - "null"
+            averageVerticalOscillationMeters:
+              type:
+                - number
+                - "null"
+          required:
+            - sampleSummaryAvailable
+            - sampleAverageMethod
+            - distanceMeters
+            - durationSeconds
+            - averageSpeedMetersPerSecond
+            - averagePaceSecondsPerKilometer
+            - averagePowerWatts
+            - averageHeartRateBpm
+            - maxHeartRateBpm
+            - averageCadence
+            - cadenceUnit
+            - activeEnergyKilocalories
+            - elevationGainMeters
+            - averageGroundContactTimeSeconds
+            - averageStrideLengthMeters
+            - averageVerticalOscillationMeters
         updatedAt:
           type: string
           format: date-time
@@ -1896,6 +2009,10 @@ components:
             - string
             - "null"
           maxLength: 200
+        isDisabled:
+          type: boolean
+          description: Disable this layout without deleting it. Disabled layouts remain editable but are never
+            selected for a workout.
         layouts:
           type: array
           items:
@@ -2504,6 +2621,16 @@ components:
               type: number
             fitnessHistoryDays:
               type: integer
+            recentLoadBaselineDays:
+              type: integer
+            recentLoadBaselineWorkoutCount:
+              type: integer
+            recentLoadBaselineActiveWeeks:
+              type: integer
+            recentLoadBaselineProgress:
+              type: number
+            relativeRecentLoad:
+              type: number
             rampRate7Days:
               type: number
           required:
@@ -2530,6 +2657,16 @@ components:
                 type: number
               fitnessHistoryDays:
                 type: integer
+              recentLoadBaselineDays:
+                type: integer
+              recentLoadBaselineWorkoutCount:
+                type: integer
+              recentLoadBaselineActiveWeeks:
+                type: integer
+              recentLoadBaselineProgress:
+                type: number
+              relativeRecentLoad:
+                type: number
               rampRate7Days:
                 type: number
               workouts:
@@ -3526,6 +3663,10 @@ paths:
                   type:
                     - boolean
                     - "null"
+                highlightPreviousZones:
+                  type:
+                    - boolean
+                    - "null"
                 wearOSKeepScreenOn:
                   type:
                     - boolean
@@ -4387,6 +4528,11 @@ paths:
                       - true
                   validationId:
                     type: string
+                  expiresAt:
+                    type:
+                      - string
+                      - "null"
+                    format: date-time
                   operations:
                     type: array
                     items:
@@ -4617,6 +4763,7 @@ paths:
                 required:
                   - valid
                   - validationId
+                  - expiresAt
                   - operations
                   - diff
         "400": *a17
@@ -4654,7 +4801,7 @@ paths:
               properties:
                 validationId:
                   type: string
-                  format: uuid
+                  minLength: 1
                 operations:
                   type: array
                   items:
@@ -4981,7 +5128,7 @@ paths:
       operationId: getActivity
       tags:
         - Activities
-      summary: Get activity metadata
+      summary: Get activity metadata and compact workout summary metrics
       security: *a28
       parameters:
         - schema:
@@ -5107,6 +5254,176 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/DeletedResource"
+        "400": *a17
+        "401": *a18
+        "403": *a19
+        "404": *a20
+        "409": *a21
+        "412": *a22
+        "422": *a23
+        "428": *a24
+        "429": *a25
+        "500": *a26
+        "502": *a27
+  /activities/{id}/intervals:
+    get:
+      operationId: getActivityIntervalSummaries
+      tags:
+        - Activities
+      summary: Get compact per-interval summaries for every scalar sample channel
+      security: *a28
+      parameters:
+        - schema:
+            type: string
+          required: true
+          name: id
+          in: path
+      responses:
+        "200":
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      activityId:
+                        type: string
+                      summaryVersion:
+                        type: number
+                        enum:
+                          - 1
+                      intervalSource:
+                        type: string
+                        enum:
+                          - recorded_segments
+                          - whole_workout_fallback
+                      sampleAverageMethod:
+                        type: string
+                        enum:
+                          - arithmetic_mean_of_finite_samples_excluding_paused_samples
+                      rawSampleValuesIncluded:
+                        type: boolean
+                        enum:
+                          - false
+                      preciseCoordinatesIncluded:
+                        type: boolean
+                        enum:
+                          - false
+                      availableChannels:
+                        type: array
+                        items:
+                          type: string
+                      channelUnits:
+                        type: object
+                        additionalProperties:
+                          type:
+                            - string
+                            - "null"
+                      intervals:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            index:
+                              type: integer
+                            intervalIndex:
+                              type:
+                                - integer
+                                - "null"
+                            intervalTotal:
+                              type:
+                                - integer
+                                - "null"
+                            startTimestamp:
+                              type: string
+                              format: date-time
+                            endTimestamp:
+                              type: string
+                              format: date-time
+                            durationSeconds:
+                              type:
+                                - number
+                                - "null"
+                            elapsedDurationSeconds:
+                              type:
+                                - number
+                                - "null"
+                            distanceMeters:
+                              type:
+                                - number
+                                - "null"
+                            averageSpeedMetersPerSecond:
+                              type:
+                                - number
+                                - "null"
+                            averagePaceSecondsPerKilometer:
+                              type:
+                                - number
+                                - "null"
+                            triggerMethod:
+                              type: string
+                              enum:
+                                - manual
+                                - distance
+                                - time
+                            part:
+                              type:
+                                - object
+                                - "null"
+                              properties: {}
+                            channels:
+                              type: object
+                              additionalProperties:
+                                type: object
+                                properties:
+                                  unit:
+                                    type:
+                                      - string
+                                      - "null"
+                                  sampleCount:
+                                    type: integer
+                                    minimum: 0
+                                  average:
+                                    type: number
+                                  minimum:
+                                    type: number
+                                  maximum:
+                                    type: number
+                                required:
+                                  - unit
+                                  - sampleCount
+                                  - average
+                                  - minimum
+                                  - maximum
+                          required:
+                            - index
+                            - intervalIndex
+                            - intervalTotal
+                            - startTimestamp
+                            - endTimestamp
+                            - durationSeconds
+                            - elapsedDurationSeconds
+                            - distanceMeters
+                            - averageSpeedMetersPerSecond
+                            - averagePaceSecondsPerKilometer
+                            - triggerMethod
+                            - part
+                            - channels
+                    required:
+                      - activityId
+                      - summaryVersion
+                      - intervalSource
+                      - sampleAverageMethod
+                      - rawSampleValuesIncluded
+                      - preciseCoordinatesIncluded
+                      - availableChannels
+                      - channelUnits
+                      - intervals
+                required:
+                  - data
         "400": *a17
         "401": *a18
         "403": *a19
@@ -5599,6 +5916,10 @@ paths:
                     - string
                     - "null"
                   maxLength: 200
+                isDisabled:
+                  type: boolean
+                  description: Disable this layout without deleting it. Disabled layouts remain editable but are never
+                    selected for a workout.
                 layouts:
                   type: array
                   items:
@@ -5615,6 +5936,12 @@ paths:
                 - layouts
                 - values
               additionalProperties: false
+              description: "Every specified match field must match the active workout. Matching custom layouts
+                take precedence over built-in layouts. Among matching custom layouts, the most
+                specific wins: activityType, a non-unknown locationType, goalType, and targetType
+                each add one point, and each connected device adds one point. stepName must match
+                when set but does not add a specificity point. Equal scores are resolved by layout
+                ID in descending order. A disabled layout is never selected."
       responses:
         "201":
           description: Successful response.
@@ -5743,6 +6070,10 @@ paths:
                     - string
                     - "null"
                   maxLength: 200
+                isDisabled:
+                  type: boolean
+                  description: Disable or re-enable this layout without deleting it. Disabled layouts remain editable
+                    but are never selected for a workout.
                 layouts:
                   type: array
                   items:
@@ -5756,6 +6087,12 @@ paths:
                     maxLength: 100
                   maxItems: 50
               additionalProperties: false
+              description: "Every specified match field must match the active workout. Matching custom layouts
+                take precedence over built-in layouts. Among matching custom layouts, the most
+                specific wins: activityType, a non-unknown locationType, goalType, and targetType
+                each add one point, and each connected device adds one point. stepName must match
+                when set but does not add a specificity point. Equal scores are resolved by layout
+                ID in descending order. A disabled layout is never selected."
       responses:
         "200":
           description: Successful response.
@@ -6729,6 +7066,12 @@ paths:
                     - restingHeartRate
                 useAutomatic:
                   type: boolean
+                inheritDefault:
+                  type: boolean
+                dismissThresholdValue:
+                  type: number
+                  minimum: 30
+                  maximum: 230
                 manualValue:
                   type:
                     - number
