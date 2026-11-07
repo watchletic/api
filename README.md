@@ -24,3 +24,7 @@ The canonical repository is [watchletic/api](https://github.com/watchletic/api).
 ## License
 
 The specification and documentation are available under the MIT License. Watchletic's server and service remain separately licensed.
+
+## Direct structured-workout changes
+
+Create, update, delete, and batch requests need no separate validation call, preview, or per-action approval. Write access, server-side request validation, ownership, revision checks, and Idempotency-Key headers remain required. `POST /structured-workouts/validate` is an optional read-only preview. Batch `validationId` is optional; if supplied, it must match the operations.

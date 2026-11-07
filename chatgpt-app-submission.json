@@ -4,7 +4,7 @@
   "app_info": {
     "display_name": "Watchletic",
     "subtitle": "Your Watchletic training",
-    "description": "Watchletic gives ChatGPT secure access to a user's training context, activities, fitness and readiness analytics, exports, routes, settings, integrations, and structured workouts. Changes are always previewed and require explicit confirmation before application.",
+    "description": "Watchletic gives ChatGPT secure access to a user's training context, activities, fitness and readiness analytics, exports, routes, settings, integrations, and structured workouts. Authorized structured-workout creation, editing, deletion, and batches apply directly with optional validation and previews. Other changes require preview and explicit confirmation.",
     "category": "LIFESTYLE"
   },
   "tools": {
@@ -70,8 +70,8 @@
       "description": "Draft next week's structured workouts without silently applying them.",
       "user_prompt": "Based on my recent training, draft structured workouts for next week.",
       "file_attachment_urls": null,
-      "tools_triggered": "get_training_context, validate_structured_workout_batch, preview_structured_workout_change",
-      "expected_output": "Asks for goals, dates, availability, preferences, injuries, and health constraints; validates the batch; shows the schedule diff; and asks for confirmation without applying it.",
+      "tools_triggered": "get_training_context, validate_structured_workout_batch, preview_structured_workout_batch",
+      "expected_output": "Asks for goals, dates, availability, preferences, injuries, and health constraints; validates the batch; shows the schedule diff; and does not apply because the user requested only a draft.",
       "expected_output_url": null
     },
     {

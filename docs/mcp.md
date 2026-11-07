@@ -4,7 +4,7 @@ Use `https://api.watchletic.com/mcp` as the Streamable HTTP MCP endpoint. The sa
 
 ## Access and scopes
 
-OAuth discovery and dynamic client registration are described in [authentication.md](authentication.md). Read-only (`watchletic.read`) is the default. Full access additionally approves `watchletic.write`. A connection may be authorized without Watchletic Club, but data and preview/apply tools return `premium_required` until membership is active.
+OAuth discovery and dynamic client registration are described in [authentication.md](authentication.md). Full access is selected by default; users may choose Read-only (`watchletic.read`) instead. Full access additionally approves `watchletic.write`. A connection may be authorized without Watchletic Club, but data and preview/apply tools return `premium_required` until membership is active.
 
 Users can review and revoke connected apps from API access settings in Watchletic. Provider credentials, OAuth bearer values, internal session records, storage details, owner IDs, and request IDs are not returned by MCP tools.
 
@@ -20,9 +20,11 @@ Workout history can include health and fitness signals. Routes and location samp
 
 ## Changes and confirmation
 
-Every mutation is split into preview and apply. Preview tools return an action summary, exact before/after diff, warnings, a ten-minute encrypted confirmation token, and the unchanged action payload. Apply tools reject changed, expired, cross-session, cross-user, or wrong-class requests and replay a completed response when the exact token is retried.
+Structured-workout create, update, delete, and batch apply tools can run directly with Full access. No separate validation call, preview, or per-action confirmation is required. Supply `idempotencyKey` (1–200 characters) and reuse it only for retries of the same request. Single updates and deletions require the current `revision`; batch updates and deletions require `expectedRevision`. The server always validates requests and commits batches atomically.
 
-The four apply tools distinguish ordinary writes, deletions, connected-service actions, and connected-service disconnections. Agents must show the preview and obtain explicit conversational confirmation immediately before apply.
+`validate_structured_workout_batch` and the focused preview tools remain optional read-only helpers. Existing calls with confirmation tokens remain supported; supplied tokens must still match the action and authorized session. API batch `validationId` is optional but verified when supplied.
+
+Other mutations, including structured-workout clone and share-code import, still use focused preview/apply pairs. Their previews return an action summary, before/after diff, warnings, a confirmation token, and the unchanged action payload. Previews have no time limit; apply checks authorization and current revisions and replays completed responses when the same token is retried. Agents must show those previews and obtain explicit confirmation immediately before apply.
 
 ## Files
 

@@ -259,6 +259,11 @@ components:
           items:
             $ref: "#/components/schemas/WorkoutPart"
           maxItems: 200
+        routeId:
+          type:
+            - string
+            - "null"
+          format: uuid
         recurringUntil:
           type:
             - string
@@ -311,6 +316,11 @@ components:
           items:
             $ref: "#/components/schemas/WorkoutPart"
           maxItems: 200
+        routeId:
+          type:
+            - string
+            - "null"
+          format: uuid
         recurringUntil:
           type:
             - string
@@ -378,6 +388,11 @@ components:
                         items:
                           $ref: "#/components/schemas/WorkoutPart"
                         maxItems: 200
+                      routeId:
+                        type:
+                          - string
+                          - "null"
+                        format: uuid
                       recurringUntil:
                         type:
                           - string
@@ -446,6 +461,11 @@ components:
                         items:
                           $ref: "#/components/schemas/WorkoutPart"
                         maxItems: 200
+                      routeId:
+                        type:
+                          - string
+                          - "null"
+                        format: uuid
                       recurringUntil:
                         type:
                           - string
@@ -1675,6 +1695,11 @@ components:
           items:
             $ref: "#/components/schemas/WorkoutPart"
           maxItems: 200
+        routeId:
+          type:
+            - string
+            - "null"
+          format: uuid
         recurringUntil:
           type:
             - string
@@ -3971,6 +3996,11 @@ paths:
                   items:
                     $ref: "#/components/schemas/WorkoutPart"
                   maxItems: 200
+                routeId:
+                  type:
+                    - string
+                    - "null"
+                  format: uuid
                 recurringUntil:
                   type:
                     - string
@@ -4111,6 +4141,11 @@ paths:
                   items:
                     $ref: "#/components/schemas/WorkoutPart"
                   maxItems: 200
+                routeId:
+                  type:
+                    - string
+                    - "null"
+                  format: uuid
                 recurringUntil:
                   type:
                     - string
@@ -4396,6 +4431,11 @@ paths:
                                 items:
                                   $ref: "#/components/schemas/WorkoutPart"
                                 maxItems: 200
+                              routeId:
+                                type:
+                                  - string
+                                  - "null"
+                                format: uuid
                               recurringUntil:
                                 type:
                                   - string
@@ -4464,6 +4504,11 @@ paths:
                                 items:
                                   $ref: "#/components/schemas/WorkoutPart"
                                 maxItems: 200
+                              routeId:
+                                type:
+                                  - string
+                                  - "null"
+                                format: uuid
                               recurringUntil:
                                 type:
                                   - string
@@ -4571,6 +4616,11 @@ paths:
                                   items:
                                     $ref: "#/components/schemas/WorkoutPart"
                                   maxItems: 200
+                                routeId:
+                                  type:
+                                    - string
+                                    - "null"
+                                  format: uuid
                                 recurringUntil:
                                   type:
                                     - string
@@ -4639,6 +4689,11 @@ paths:
                                   items:
                                     $ref: "#/components/schemas/WorkoutPart"
                                   maxItems: 200
+                                routeId:
+                                  type:
+                                    - string
+                                    - "null"
+                                  format: uuid
                                 recurringUntil:
                                   type:
                                     - string
@@ -4782,7 +4837,7 @@ paths:
       operationId: applyStructuredWorkoutBatch
       tags:
         - Structured workouts
-      summary: Apply a previously validated batch atomically
+      summary: Validate and apply a batch atomically; prior validation is optional
       security: *a28
       parameters:
         - schema:
@@ -4840,6 +4895,11 @@ paths:
                                 items:
                                   $ref: "#/components/schemas/WorkoutPart"
                                 maxItems: 200
+                              routeId:
+                                type:
+                                  - string
+                                  - "null"
+                                format: uuid
                               recurringUntil:
                                 type:
                                   - string
@@ -4908,6 +4968,11 @@ paths:
                                 items:
                                   $ref: "#/components/schemas/WorkoutPart"
                                 maxItems: 200
+                              routeId:
+                                type:
+                                  - string
+                                  - "null"
+                                format: uuid
                               recurringUntil:
                                 type:
                                   - string

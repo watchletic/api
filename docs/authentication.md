@@ -23,4 +23,4 @@ Scopes are `watchletic.read` and optional `watchletic.write`. The Watchletic aut
 
 Access tokens are opaque and valid for one hour. Refresh tokens are opaque, rotate on every use, and are valid for 180 days from issuance or the most recent successful refresh. Watchletic stores hashes, never the bearer credentials. Reusing a rotated refresh token revokes its session.
 
-Read-only sessions can read data and validate proposed structured-workout batches. Full sessions can mutate data after explicit confirmation. The app-side API access page lists both CLI and MCP connections as connected apps without exposing their credentials or internal IDs.
+Read-only sessions can read data and validate proposed structured-workout batches. Full sessions can create, edit, delete, and batch structured workouts directly without separate validation or per-action confirmation. Other mutations retain their preview-and-confirm workflow. The app-side API access page lists both CLI and MCP connections as connected apps without exposing their credentials or internal IDs.
